@@ -1,0 +1,68 @@
+
+### SCENARIO: HAPPY PATH
+Q: Should I pick Virat Kohli or Babar Azam for ODIs?
+prompt_version: cricketlens-qualified-v1
+
+  [1] get_player_stats (entity_lookup) [ok]  args={'name': 'Virat Kohli', 'fmt': 'odi'}
+  [2] get_player_stats (entity_lookup) [ok]  args={'name': 'Babar Azam', 'fmt': 'odi'}
+  [3] compute_form_score (arithmetic) [ok]
+        -> Virat Kohli: form_score=88.3 (recent_avg=65.8, consistency=0.53)
+  [4] compute_form_score (arithmetic) [ok]
+        -> Babar Azam: form_score=76.7 (recent_avg=53.4, consistency=0.33)
+  [5] compare_players (logical) [ok]
+        -> winner=Virat Kohli ranking=['Virat Kohli', 'Babar Azam']
+  [6] verifier (verification) [ok]  args={'prompt': 'VERIFIER_PROMPT'}
+        -> correct=True issues=[]
+
+FINAL_ANSWER: pick=Virat Kohli  confidence=0.82  runner_up=Babar Azam
+   - Virat Kohli has a form index of 88.3 (recent avg 65.8, consistency 0.53).
+   - Virat Kohli leads with a form index of 88.3 vs Babar Azam's 76.7 (gap 11.6).
+VERDICT: correct=True  reason=recommendation matches the highest fetched form score
+
+turns=4  wall_clock_ms=153.7  halted=final_answer
+======================================================================
+
+### SCENARIO: TOOL FAILURE -> FALLBACK
+Q: Compare Joe Root or Sachin Tendulkar in tests
+prompt_version: cricketlens-qualified-v1
+
+  [1] get_player_stats (entity_lookup) [ok]  args={'name': 'Joe Root', 'fmt': 'test'}
+  [2] get_player_stats (entity_lookup) [FAIL]  args={'name': 'Sachin Tendulkar', 'fmt': 'test'}
+        -> {'error': "unknown player: 'Sachin Tendulkar'"}
+  [3] fallback_reasoning (fallback) [ok]  args={'step': 'get_player_stats', 'detail': 'could not fetch: Sachin Tendulkar'}
+  [4] compute_form_score (arithmetic) [ok]
+        -> Joe Root: form_score=92.6 (recent_avg=82.8, consistency=0.46)
+  [5] verifier (verification) [ok]  args={'prompt': 'VERIFIER_PROMPT'}
+        -> correct=True issues=[]
+
+FINAL_ANSWER: pick=Joe Root  confidence=0.4  runner_up=None
+   - Only Joe Root had retrievable TEST data (form index 92.6).
+   - Could not fetch: Sachin Tendulkar — comparison incomplete.
+VERDICT: correct=True  reason=recommendation matches the highest fetched form score
+
+turns=4  wall_clock_ms=155.8  halted=final_answer
+======================================================================
+
+### SCENARIO: VERIFIER-REJECTED -> RE-RUN
+Q: Rohit Sharma or Kane Williamson for T20?
+prompt_version: cricketlens-qualified-v1
+
+  [1] get_player_stats (entity_lookup) [ok]  args={'name': 'Rohit Sharma', 'fmt': 't20'}
+  [2] get_player_stats (entity_lookup) [ok]  args={'name': 'Kane Williamson', 'fmt': 't20'}
+  [3] compute_form_score (arithmetic) [ok]
+        -> Rohit Sharma: form_score=57.8 (recent_avg=38.0, consistency=0.21)
+  [4] compute_form_score (arithmetic) [ok]
+        -> Kane Williamson: form_score=55.8 (recent_avg=34.2, consistency=0.68)
+  [5] compare_players (logical) [ok]
+        -> winner=Rohit Sharma ranking=['Rohit Sharma', 'Kane Williamson']
+  [6] verifier (verification) [ok]  args={'prompt': 'VERIFIER_PROMPT'}
+        -> correct=False issues=["pick 'Kane Williamson' is not the highest-form player; 'Rohit Sharma' leads at 57.8"]
+  [7] fallback_reasoning (fallback) [ok]  args={'step': 'verifier_rejected', 'detail': "pick 'Kane Williamson' is not the highest-form player; 'Rohit Sharma' leads at 57.8"}
+
+FINAL_ANSWER: pick=Rohit Sharma  confidence=0.78  runner_up=Kane Williamson
+   - Corrected after verification: Rohit Sharma has the highest form index (57.8).
+   - Original pick was rejected — recommendation contradicts the fetched form scores.
+VERDICT: correct=True  reason=recommendation matches the highest fetched form score
+
+turns=4  wall_clock_ms=156.7  halted=final_answer
+======================================================================

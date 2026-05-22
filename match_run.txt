@@ -1,0 +1,22 @@
+  [1] find_ipl_match (entity_lookup) [ok]
+  [2] get_match_scorecard (entity_lookup) [ok]
+  [3] verifier (verification) [ok]
+
+Q: What were the turning points in the last IPL match between CSK and KKR in 2025?
+task=match  halted=final_answer  turns=3
+
+**Kolkata Knight Riders vs Chennai Super Kings, 57th Match**
+_Chennai Super Kings won by 2 wkts_
+
+**Turning points:**
+1. Kolkata Knight Riders posted 179/6; Chennai Super Kings replied 183/8.
+2. Ajinkya Rahane top-scored for Kolkata Knight Riders with 48(33, 4x4 2x6).
+3. Noor Ahmad struck with 4-31 to peg back Kolkata Knight Riders's opponents.
+4. Dewald Brevis top-scored for Chennai Super Kings with 52(25, 4x4 4x6).
+5. Vaibhav Arora struck with 3-48 to peg back Chennai Super Kings's opponents.
+
+**Player of the moment:** Dewald Brevis
+
+Chennai Super Kings won by 2 wkts. Player of the moment: Dewald Brevis.
+
+VERDICT: correct=True — analysis is consistent with the scorecard
